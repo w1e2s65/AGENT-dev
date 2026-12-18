@@ -9,11 +9,13 @@
 两种引擎：
 - LLM 引擎：配置 STD_AGENT_LLM_BASE_URL / STD_AGENT_LLM_API_KEY / STD_AGENT_LLM_MODEL
   后启用，OpenAI 兼容 Function Calling，工具清单 = docs/agent/Agent工具定义.json；
-  命中写工具时拦截为 confirm，不真正执行。
+  命中写工具时拦截为 confirm，不真正执行。对话历史只保留最近 12 条，
+  单轮工具调用不超过 MAX_TOOL_CALLS 次。
 - 规则引擎：无 LLM 配置时的兜底，与前端 localAnswer 同口径，覆盖演示用例。
 
 工具执行统一走本服务 REST 接口的内部调用（透传调用方 Authorization），
 权限、幂等与错误转述语义与《Agent工具定义.json》完全一致。
+例外：search_documents 是本地文档检索工具（见 knowledge.py），不走 HTTP。
 """
 import json
 import re
@@ -23,8 +25,13 @@ from typing import Any, Optional
 import httpx
 
 from ..config import settings
+from .knowledge import search_documents
 
 TOOLS_JSON_PATH = Path(__file__).resolve().parents[2] / "docs" / "Agent工具定义.json"
+
+# Agent loop 策略（合并自 srm-agent）：历史窗口与单轮工具调用上限
+MAX_HISTORY_MESSAGES = 12
+MAX_TOOL_CALLS = 6
 
 # 工具名 → (方法, 路径模板, 允许的查询参数)。路径中的 {x} 从 args 提取。
 # 与 docs/agent/Agent工具定义.json 的「后端接口」声明一一对应。
@@ -84,6 +91,8 @@ SYSTEM_PROMPT = """你是「标准物质智能台账系统」的智能助手。�
 5. 后端返回的中文错误原因（detail）直接转述给用户，不要改写。
 6. 查询员（guest）无写权限是预期行为，直接说明。
 7. 用中文回答，简洁、要点分行（\\n），不确定就明说。
+8. 制度、通知、会议纪要等普通文档类问题（与库存业务无关的文本资料），调用
+   search_documents 用关键词检索文档库；检索无结果时如实告知，不要编造文档内容。
 """
 
 
@@ -106,6 +115,15 @@ class AgentExecutor:
         self.headers = {"Authorization": auth_header} if auth_header else {}
 
     async def call(self, name: str, args: dict) -> tuple[bool, Any]:
+        # 本地文档检索：不走 HTTP，权限天然等于当前登录人（只读、无越权面）
+        if name == "search_documents":
+            keyword = (args or {}).get("keyword", "")
+            try:
+                hits = await search_documents(keyword)
+                return True, {"keyword": keyword, "found": bool(hits),
+                              "count": len(hits), "documents": hits}
+            except Exception as e:
+                return False, {"error": str(e)[:200]}
         route = TOOL_ROUTES.get(name)
         if not route:
             return False, {"error": f"未知工具 {name}"}
@@ -376,6 +394,35 @@ class RuleEngine:
 
 
 # ------------------------------------------------------------ LLM 引擎
+def _trim_history(messages: list) -> list[dict]:
+    """只保留最近 MAX_HISTORY_MESSAGES 条 user/assistant 消息，且不从 assistant 开头。"""
+    history = [{"role": m.get("role", "user"), "content": m.get("content", "")}
+               for m in messages if m.get("role") in ("user", "assistant")]
+    history = history[-MAX_HISTORY_MESSAGES:]
+    while history and history[0]["role"] == "assistant":
+        history = history[1:]
+    return history
+
+
+# 上下文指代词：用于判断 search_documents 关键词是否允许沿用上轮
+_REF_WORDS = ("刚才", "那份", "这份", "上一份", "前面", "上述", "该文档", "继续")
+
+
+def _validate_keyword(keyword: Any, history: list[dict]) -> str:
+    """search_documents 关键词兜底：无效或指代不明时改用当前问题检索。"""
+    current = (history[-1].get("content") if history else "") or ""
+    if not isinstance(keyword, str) or not keyword.strip():
+        return current.strip()
+    keyword = keyword.strip()
+    if keyword in current:
+        return keyword
+    if any(w in current for w in _REF_WORDS):
+        for m in history[:-1]:
+            if m.get("role") == "user" and keyword in (m.get("content") or ""):
+                return keyword
+    return current.strip()
+
+
 async def _llm_chat(messages: list, ex: AgentExecutor) -> Optional[dict]:
     """OpenAI 兼容 Function Calling；未配置或调用失败返回 None（走规则引擎）。"""
     base, key, model = (settings.agent_llm_base_url,
@@ -387,17 +434,17 @@ async def _llm_chat(messages: list, ex: AgentExecutor) -> Optional[dict]:
     if not tools_def:
         return None
 
-    llm_msgs = [{"role": "system", "content": SYSTEM_PROMPT}]
-    llm_msgs += [{"role": m.get("role", "user"),
-                  "content": m.get("content", "")} for m in messages
-                 if m.get("role") in ("user", "assistant")]
+    history = _trim_history(messages)
+    llm_msgs = [{"role": "system", "content": SYSTEM_PROMPT}] + history
 
     collected: list[dict] = []
     confirm: Optional[dict] = None
+    tool_cache: dict = {}  # 本轮已执行工具结果缓存，避免模型重复调用
+    tool_count = 0
 
     try:
         async with httpx.AsyncClient(timeout=settings.agent_llm_timeout) as client:
-            for _ in range(6):
+            while True:
                 r = await client.post(
                     f"{base}/chat/completions",
                     headers={"Authorization": f"Bearer {key}"},
@@ -412,31 +459,43 @@ async def _llm_chat(messages: list, ex: AgentExecutor) -> Optional[dict]:
                             "tools": collected, "confirm": confirm}
                 llm_msgs.append(msg)
                 for tc in calls:
+                    if tool_count >= MAX_TOOL_CALLS:
+                        return {"text": "已达到工具调用次数上限，请尝试简化问题。",
+                                "tools": collected, "confirm": confirm}
                     name = tc["function"]["name"]
                     try:
                         args = json.loads(tc["function"].get("arguments") or "{}")
                     except json.JSONDecodeError:
                         args = {}
-                    if name == "stock_out":
-                        # 拦截写操作 → 前端确认流（补齐展示字段）
-                        ok, stock = await ex.call("get_stock", {})
-                        row = next((s for s in (stock if ok and isinstance(stock, list) else [])
-                                    if s.get("batch_id") == args.get("batch_id")), {})
-                        confirm = {"action": "stock_out",
-                                   "batch_id": args.get("batch_id"),
-                                   "quantity": args.get("quantity", 1),
-                                   "material_name": row.get("material_name", ""),
-                                   "batch_no": row.get("batch_no", "")}
-                        result = {"deferred": "等待用户在前端确认后执行出库"}
-                        ok_flag = True
-                    elif name in WRITE_TOOLS:
-                        result = {"error": "聊天页暂不支持该写操作，"
-                                           "请引导用户在对应页面表单操作"}
-                        ok_flag = False
+                    if name == "search_documents":
+                        args["keyword"] = _validate_keyword(args.get("keyword"), history)
+                    cache_key = (name, json.dumps(args, ensure_ascii=False,
+                                                  sort_keys=True))
+                    if cache_key in tool_cache:
+                        ok_flag, result = tool_cache[cache_key]
                     else:
-                        ok_flag, result = await ex.call(name, args)
-                    collected.append({"name": name, "args": args,
-                                      "ok": ok_flag, "result": result})
+                        if name == "stock_out":
+                            # 拦截写操作 → 前端确认流（补齐展示字段）
+                            ok, stock = await ex.call("get_stock", {})
+                            row = next((s for s in (stock if ok and isinstance(stock, list) else [])
+                                        if s.get("batch_id") == args.get("batch_id")), {})
+                            confirm = {"action": "stock_out",
+                                       "batch_id": args.get("batch_id"),
+                                       "quantity": args.get("quantity", 1),
+                                       "material_name": row.get("material_name", ""),
+                                       "batch_no": row.get("batch_no", "")}
+                            result = {"deferred": "等待用户在前端确认后执行出库"}
+                            ok_flag = True
+                        elif name in WRITE_TOOLS:
+                            result = {"error": "聊天页暂不支持该写操作，"
+                                               "请引导用户在对应页面表单操作"}
+                            ok_flag = False
+                        else:
+                            ok_flag, result = await ex.call(name, args)
+                        tool_cache[cache_key] = (ok_flag, result)
+                        collected.append({"name": name, "args": args,
+                                          "ok": ok_flag, "result": result})
+                    tool_count += 1
                     llm_msgs.append({
                         "role": "tool", "tool_call_id": tc.get("id", ""),
                         "content": json.dumps(result, ensure_ascii=False)[:6000]})

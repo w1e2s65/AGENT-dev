@@ -80,6 +80,13 @@ class Settings:
     agent_llm_model = os.getenv("STD_AGENT_LLM_MODEL", "")
     agent_llm_timeout = _int("STD_AGENT_LLM_TIMEOUT", 25)
 
+    # ---- Agent 向量模型（search_documents 语义召回，可选）----
+    # OpenAI 兼容 {base}/embeddings；不配置时文档检索退化为纯关键词匹配
+    agent_emb_base_url = os.getenv("STD_AGENT_EMB_BASE_URL", "").rstrip("/")
+    agent_emb_api_key = os.getenv("STD_AGENT_EMB_API_KEY", "")
+    agent_emb_model = os.getenv("STD_AGENT_EMB_MODEL", "")
+    agent_emb_timeout = _int("STD_AGENT_EMB_TIMEOUT", 30)
+
     # ---- 测试可控日期（仅 STD_ENV=test 生效）----
     test_today = os.getenv("STD_TEST_TODAY", "")
 

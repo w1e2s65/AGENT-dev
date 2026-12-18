@@ -775,5 +775,32 @@
       "roles": "管理员",
       "chain": []
     }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "search_documents",
+      "description": "检索普通文档：按关键词查询制度、通知、会议纪要等文本资料（data/documents/），返回命中文档标题与正文；配置向量端点后支持语义召回，否则纯关键词匹配。本地实现，不走 HTTP 接口。【只读】",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "keyword": {
+            "type": "string",
+            "description": "从用户问题中提取的文档名称或查询关键词"
+          }
+        },
+        "required": [
+          "keyword"
+        ]
+      }
+    },
+    "x-backend": {
+      "method": "LOCAL",
+      "path": "app.services.knowledge.search_documents",
+      "write": false,
+      "confirm": false,
+      "roles": null,
+      "chain": []
+    }
   }
 ]
