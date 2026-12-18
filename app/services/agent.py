@@ -24,7 +24,7 @@ import httpx
 
 from ..config import settings
 
-TOOLS_JSON_PATH = Path(__file__).resolve().parents[2] / "docs" / "agent" / "Agent工具定义.json"
+TOOLS_JSON_PATH = Path(__file__).resolve().parents[2] / "docs" / "Agent工具定义.json"
 
 # 工具名 → (方法, 路径模板, 允许的查询参数)。路径中的 {x} 从 args 提取。
 # 与 docs/agent/Agent工具定义.json 的「后端接口」声明一一对应。
