@@ -9,7 +9,7 @@ from datetime import date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 
-PROJ = Path(r"D:\Desktop\agent\AGENT开发")
+PROJ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJ))
 
 os.environ.update({

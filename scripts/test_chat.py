@@ -53,4 +53,4 @@ p("="*60)
 p("Q(guest): 我要领用 1 瓶异辛烷中正十六烷 | code:", code)
 p("text:", res.get("text")); p("confirm:", res.get("confirm"))
 
-pathlib.Path(r"D:\Desktop\agent\zip\test_result.txt").write_text("\n".join(OUT), encoding="utf-8")
+pathlib.Path(__file__).with_name("test_result.txt").write_text("\n".join(OUT), encoding="utf-8")
