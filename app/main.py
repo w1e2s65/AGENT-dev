@@ -17,9 +17,10 @@ from .auth import auth_guard, auth_guard_get
 from .clock import now
 from .config import settings
 from .database import engine
-from .routers import (alerts, audit, auth, batches, certificates, containers,
-                      data_quality, devices, materials, projects, purchase,
-                      stats, stock, unit_conversions, users, verification)
+from .routers import (agent, alerts, audit, auth, batches, certificates,
+                      containers, data_quality, devices, materials, projects,
+                      purchase, stats, stock, unit_conversions, users,
+                      verification)
 
 
 async def _scheduler_loop():
@@ -90,6 +91,7 @@ app.include_router(audit.router, dependencies=READ_GUARD + WRITE_GUARD)
 app.include_router(data_quality.router, dependencies=READ_GUARD + WRITE_GUARD)
 app.include_router(verification.router, dependencies=READ_GUARD + WRITE_GUARD)
 app.include_router(unit_conversions.router, dependencies=READ_GUARD + WRITE_GUARD)
+app.include_router(agent.router, dependencies=READ_GUARD)
 
 
 @app.get("/", tags=["系统"])

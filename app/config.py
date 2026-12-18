@@ -72,6 +72,14 @@ class Settings:
     scheduler_enabled = _bool("STD_ALERTS_SCHEDULER", True)
     alert_check_time = os.getenv("STD_ALERT_CHECK_TIME", "08:30")  # 每日检查时间 HH:MM
 
+    # ---- Agent 智能助手（/api/agent/chat）----
+    # OpenAI 兼容接口（DeepSeek/通义/官方 OpenAI 均可，填齐三项才启用 LLM 引擎，
+    # 否则走内置规则引擎兜底，演示不受影响）
+    agent_llm_base_url = os.getenv("STD_AGENT_LLM_BASE_URL", "").rstrip("/")
+    agent_llm_api_key = os.getenv("STD_AGENT_LLM_API_KEY", "")
+    agent_llm_model = os.getenv("STD_AGENT_LLM_MODEL", "")
+    agent_llm_timeout = _int("STD_AGENT_LLM_TIMEOUT", 25)
+
     # ---- 测试可控日期（仅 STD_ENV=test 生效）----
     test_today = os.getenv("STD_TEST_TODAY", "")
 

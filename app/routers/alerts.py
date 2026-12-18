@@ -70,7 +70,7 @@ def stock_alerts(db: Session = Depends(get_db)):
     for s, batch_no, b_status, expiry, code, name in rows:
         if expiry is not None and expiry < on:
             continue  # 过期批次不参与“低库存”有效库存口径
-        if s.quantity <= s.min_quantity:
+        if s.min_quantity is not None and s.quantity <= s.min_quantity:
             out.append(StockAlert(stock_id=s.id, batch_id=s.batch_id, material_name=name,
                                   material_code=code, batch_no=batch_no,
                                   quantity=s.quantity, min_quantity=s.min_quantity,
