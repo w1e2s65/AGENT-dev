@@ -1,0 +1,30 @@
+# Python 缓存
+__pycache__/
+*.pyc
+*.pyo
+
+# 虚拟环境
+.venv/
+venv/
+
+# 环境变量和密钥
+.env
+.env.*
+
+# IDE 配置
+.vscode/
+.idea/
+.codeartsdoer/
+.security/
+
+# 测试缓存
+.pytest_cache/
+.coverage
+
+# 日志文件
+*.log
+
+# 普通文档数据
+documents/*
+!documents/meeting_notes.txt
+!documents/office_notice.txt
