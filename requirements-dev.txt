@@ -1,0 +1,3 @@
+# Test dependencies (not required to run the backend; install to run tests/)
+pytest>=8.0
+httpx>=0.27

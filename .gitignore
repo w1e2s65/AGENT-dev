@@ -221,3 +221,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project runtime data and local artifacts
+attachments/
+backups/
+logs/
+数据导入/
+wheelhouse-runtime/
+wheelhouse-dev/
+离线依赖包*/
+离线依赖包*.zip
+离线验收*/
+离线验收_换新电脑/

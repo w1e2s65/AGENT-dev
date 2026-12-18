@@ -1,0 +1,779 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "search_materials",
+      "description": "查询标准物质：按编号或名称查找标准物质档案。后端接口 GET /api/materials。【只读】",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "keyword": {
+            "type": "string",
+            "description": "编号/名称/CAS 模糊搜索"
+          },
+          "status": {
+            "type": "integer",
+            "description": "0全部/1在用/2停用"
+          }
+        },
+        "required": []
+      }
+    },
+    "x-backend": {
+      "method": "GET",
+      "path": "/api/materials",
+      "write": false,
+      "confirm": false,
+      "roles": null,
+      "chain": []
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_material_detail",
+      "description": "查询物质详细档案：查看某标准物质的完整档案（编号/标准值/单位/不确定度/核验状态等）。后端接口 GET /api/materials/{material_id}。【只读】",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "material_id": {
+            "type": "integer",
+            "description": "标准物质id"
+          }
+        },
+        "required": [
+          "material_id"
+        ]
+      }
+    },
+    "x-backend": {
+      "method": "GET",
+      "path": "/api/materials/{material_id}",
+      "write": false,
+      "confirm": false,
+      "roles": null,
+      "chain": []
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_batches",
+      "description": "查询物质批次：查询某物质的全部批次及效期/核验状态。后端接口 GET /api/batches。【只读】",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "material_id": {
+            "type": "integer",
+            "description": "按物质过滤，0=全部"
+          },
+          "keyword": {
+            "type": "string",
+            "description": "按批次号搜索"
+          }
+        },
+        "required": []
+      }
+    },
+    "x-backend": {
+      "method": "GET",
+      "path": "/api/batches",
+      "write": false,
+      "confirm": false,
+      "roles": null,
+      "chain": []
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_stock",
+      "description": "查询有效库存：查询批次维度库存、效期天数、盘点状态（注意 quantity_status=pending_count 表示未知）。后端接口 GET /api/stock。【只读】",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "keyword": {
+            "type": "string",
+            "description": "按编号/名称搜索"
+          }
+        },
+        "required": []
+      }
+    },
+    "x-backend": {
+      "method": "GET",
+      "path": "/api/stock",
+      "write": false,
+      "confirm": false,
+      "roles": null,
+      "chain": []
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_containers",
+      "description": "查询单瓶余量：查询开瓶余量、开瓶有效期与实际使用截止日期。后端接口 GET /api/containers。【只读】",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "batch_id": {
+            "type": "integer",
+            "description": "按批次过滤"
+          },
+          "status": {
+            "type": "integer",
+            "description": "容器状态"
+          },
+          "keyword": {
+            "type": "string",
+            "description": "容器编号/物质名搜索"
+          }
+        },
+        "required": []
+      }
+    },
+    "x-backend": {
+      "method": "GET",
+      "path": "/api/containers",
+      "write": false,
+      "confirm": false,
+      "roles": null,
+      "chain": []
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_project_task_brief",
+      "description": "查询检定项目任务准备情况：检定任务前一次查询：所需物质/批次/推荐/设备/能否开展。后端接口 GET /api/projects/{project_id}/task-brief。【只读】",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "integer",
+            "description": "检定项目id"
+          },
+          "planned_date": {
+            "type": "string",
+            "description": "计划日期 YYYY-MM-DD"
+          },
+          "task_quantity": {
+            "type": "integer",
+            "description": "任务数量"
+          }
+        },
+        "required": [
+          "project_id"
+        ]
+      }
+    },
+    "x-backend": {
+      "method": "GET",
+      "path": "/api/projects/{project_id}/task-brief",
+      "write": false,
+      "confirm": false,
+      "roles": null,
+      "chain": []
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_device_task_brief",
+      "description": "查询设备配套物质及可用状态：按检定装置查询配套标准物质与装置证书/校准状态。后端接口 GET /api/devices/{device_id}/task-brief。【只读】",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "device_id": {
+            "type": "integer",
+            "description": "设备id"
+          },
+          "planned_date": {
+            "type": "string",
+            "description": "计划日期"
+          },
+          "task_quantity": {
+            "type": "integer",
+            "description": "任务数量"
+          }
+        },
+        "required": [
+          "device_id"
+        ]
+      }
+    },
+    "x-backend": {
+      "method": "GET",
+      "path": "/api/devices/{device_id}/task-brief",
+      "write": false,
+      "confirm": false,
+      "roles": null,
+      "chain": []
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_expiry_alerts",
+      "description": "查询临期过期物质：查询已过期与 N 天内到期的批次。后端接口 GET /api/alerts/expiry。【只读】",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "description": "预警窗口天数，默认90"
+          }
+        },
+        "required": []
+      }
+    },
+    "x-backend": {
+      "method": "GET",
+      "path": "/api/alerts/expiry",
+      "write": false,
+      "confirm": false,
+      "roles": null,
+      "chain": []
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_low_stock_alerts",
+      "description": "查询低库存物质：查询低于库存下限的批次（仅已盘点确认的有效库存参与）。后端接口 GET /api/alerts/stock。【只读】",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    "x-backend": {
+      "method": "GET",
+      "path": "/api/alerts/stock",
+      "write": false,
+      "confirm": false,
+      "roles": null,
+      "chain": []
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_purchase_suggestions",
+      "description": "获取采购建议：根据真实消耗生成可解释采购建议（无数据时明确返回数据不足）。后端接口 GET /api/purchase/suggestions。【只读】",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "material_id": {
+            "type": "integer",
+            "description": "按物质过滤，0=全部"
+          },
+          "window_days": {
+            "type": "integer",
+            "description": "统计窗口天数"
+          },
+          "lead_days": {
+            "type": "integer",
+            "description": "采购提前期天数"
+          },
+          "safety_days": {
+            "type": "integer",
+            "description": "安全库存天数"
+          }
+        },
+        "required": []
+      }
+    },
+    "x-backend": {
+      "method": "GET",
+      "path": "/api/purchase/suggestions",
+      "write": false,
+      "confirm": false,
+      "roles": null,
+      "chain": []
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_consumption_stats",
+      "description": "查询历史消耗：按月查询入库/领用/报废统计。后端接口 GET /api/stats/consumption。【只读】",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "material_id": {
+            "type": "integer",
+            "description": "按物质过滤"
+          },
+          "months": {
+            "type": "integer",
+            "description": "最近多少个月"
+          }
+        },
+        "required": []
+      }
+    },
+    "x-backend": {
+      "method": "GET",
+      "path": "/api/stats/consumption",
+      "write": false,
+      "confirm": false,
+      "roles": null,
+      "chain": []
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_material_trace",
+      "description": "查询全生命周期：档案→证书→批次→入库→开瓶→使用→项目→操作人→调整→报废全链路追溯。后端接口 GET /api/materials/{material_id}/trace。【只读】",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "material_id": {
+            "type": "integer",
+            "description": "标准物质id"
+          }
+        },
+        "required": [
+          "material_id"
+        ]
+      }
+    },
+    "x-backend": {
+      "method": "GET",
+      "path": "/api/materials/{material_id}/trace",
+      "write": false,
+      "confirm": false,
+      "roles": null,
+      "chain": []
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_certificates",
+      "description": "查询证书档案：查询证书原件登记、版本、SHA256、核验状态。后端接口 GET /api/certificates。【只读】",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "batch_id": {
+            "type": "integer",
+            "description": "按批次过滤"
+          },
+          "keyword": {
+            "type": "string",
+            "description": "编号/名称/文件名搜索"
+          },
+          "verification_status": {
+            "type": "string",
+            "description": "核验状态"
+          }
+        },
+        "required": []
+      }
+    },
+    "x-backend": {
+      "method": "GET",
+      "path": "/api/certificates",
+      "write": false,
+      "confirm": false,
+      "roles": null,
+      "chain": []
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_device_status",
+      "description": "查询设备状态：查看设备档案：考核证书有效期与校准有效期（两者分开）。后端接口 GET /api/devices/{device_id}。【只读】",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "device_id": {
+            "type": "integer",
+            "description": "设备id"
+          }
+        },
+        "required": [
+          "device_id"
+        ]
+      }
+    },
+    "x-backend": {
+      "method": "GET",
+      "path": "/api/devices/{device_id}",
+      "write": false,
+      "confirm": false,
+      "roles": null,
+      "chain": [
+        "get_device_certificates"
+      ]
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "stock_in",
+      "description": "库存入库：登记采购到货入库；执行前必须与用户确认批次与数量。后端接口 POST /api/stock/in。【写操作，需用户确认】",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "batch_id": {
+            "type": "integer",
+            "description": "批次id"
+          },
+          "quantity": {
+            "type": "integer",
+            "description": "入库数量（瓶）"
+          },
+          "handled_by": {
+            "type": "string",
+            "description": "实际经手人"
+          },
+          "purpose": {
+            "type": "string",
+            "description": "用途"
+          },
+          "request_id": {
+            "type": "string",
+            "description": "幂等ID（UUID，重试复用）"
+          }
+        },
+        "required": [
+          "batch_id",
+          "quantity"
+        ]
+      }
+    },
+    "x-backend": {
+      "method": "POST",
+      "path": "/api/stock/in",
+      "write": true,
+      "confirm": true,
+      "roles": "操作员及以上",
+      "chain": []
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "stock_out",
+      "description": "库存领用：整瓶领用；执行前必须与用户确认物质/批次/数量/任务，且不得重复扣减。后端接口 POST /api/stock/out。【写操作，需用户确认】",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "batch_id": {
+            "type": "integer",
+            "description": "批次id"
+          },
+          "quantity": {
+            "type": "integer",
+            "description": "领用数量（瓶）"
+          },
+          "purpose": {
+            "type": "string",
+            "description": "用途"
+          },
+          "task": {
+            "type": "string",
+            "description": "关联检定任务"
+          },
+          "request_id": {
+            "type": "string",
+            "description": "幂等ID"
+          }
+        },
+        "required": [
+          "batch_id",
+          "quantity"
+        ]
+      }
+    },
+    "x-backend": {
+      "method": "POST",
+      "path": "/api/stock/out",
+      "write": true,
+      "confirm": true,
+      "roles": "操作员及以上",
+      "chain": []
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "stock_consume",
+      "description": "实际使用量扣减：按 mL/g/mg 实际用量扣减容器余量。后端接口 POST /api/stock/consume。【写操作，需用户确认】",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "container_id": {
+            "type": "integer",
+            "description": "容器id（开瓶余量扣减）"
+          },
+          "batch_id": {
+            "type": "integer",
+            "description": "批次id（整瓶，与容器二选一）"
+          },
+          "quantity": {
+            "type": "number",
+            "description": "使用量（>0 且≤余量）"
+          },
+          "purpose": {
+            "type": "string",
+            "description": "用途"
+          },
+          "task": {
+            "type": "string",
+            "description": "关联检定任务"
+          },
+          "request_id": {
+            "type": "string",
+            "description": "幂等ID"
+          }
+        },
+        "required": [
+          "quantity"
+        ]
+      }
+    },
+    "x-backend": {
+      "method": "POST",
+      "path": "/api/stock/consume",
+      "write": true,
+      "confirm": true,
+      "roles": "操作员及以上",
+      "chain": []
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "submit_certificate_extraction",
+      "description": "提交AI证书识别结果：把 AI 识别结果保存为待确认草稿（人工确认前不是正式档案）。后端接口 POST /api/certificates/{certificate_id}/extraction。【只读】",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "certificate_id": {
+            "type": "integer",
+            "description": "上传后返回的证书id"
+          },
+          "material": {
+            "type": "object",
+            "description": "物质信息(code/name/...)",
+            "additionalProperties": true
+          },
+          "batch": {
+            "type": "object",
+            "description": "批次信息(batch_no/certification_date/expiry_date)",
+            "additionalProperties": true
+          },
+          "certificate": {
+            "type": "object",
+            "description": "证书信息",
+            "additionalProperties": true
+          },
+          "values": {
+            "type": "array",
+            "description": "定值记录列表"
+          },
+          "meta": {
+            "type": "object",
+            "description": "包装/储存/使用说明",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "certificate_id",
+          "material",
+          "batch",
+          "values"
+        ]
+      }
+    },
+    "x-backend": {
+      "method": "POST",
+      "path": "/api/certificates/{certificate_id}/extraction",
+      "write": true,
+      "confirm": false,
+      "roles": "操作员及以上",
+      "chain": []
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "confirm_certificate",
+      "description": "确认证书建档：管理员人工确认后正式建立物质/批次/定值/证书关联。后端接口 POST /api/certificates/{certificate_id}/confirm。【写操作，需用户确认】",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "certificate_id": {
+            "type": "integer",
+            "description": "证书id"
+          }
+        },
+        "required": [
+          "certificate_id"
+        ]
+      }
+    },
+    "x-backend": {
+      "method": "POST",
+      "path": "/api/certificates/{certificate_id}/confirm",
+      "write": true,
+      "confirm": true,
+      "roles": "管理员",
+      "chain": []
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_alert_summary",
+      "description": "查询预警汇总：一次获取预警总览（按类型/级别计数 + top 列表）。后端接口 GET /api/alerts/overview。【只读】",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    "x-backend": {
+      "method": "GET",
+      "path": "/api/alerts/overview",
+      "write": false,
+      "confirm": false,
+      "roles": null,
+      "chain": []
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_material_components",
+      "description": "查询多组分物质的组分定值：查询双组分/多组分物质的现行与历史证书组分定值及批次定值。后端接口 GET /api/materials/{material_id}/components。【只读】",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "material_id": {
+            "type": "integer",
+            "description": "标准物质id"
+          }
+        },
+        "required": [
+          "material_id"
+        ]
+      }
+    },
+    "x-backend": {
+      "method": "GET",
+      "path": "/api/materials/{material_id}/components",
+      "write": false,
+      "confirm": false,
+      "roles": null,
+      "chain": []
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_material_traceability",
+      "description": "查询物质数据来源追溯：查询物质档案/批次/定值的原始证书、页码、表格、提取方式与核验状态。后端接口 GET /api/materials/{material_id}/traceability。【只读】",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "material_id": {
+            "type": "integer",
+            "description": "标准物质id"
+          }
+        },
+        "required": [
+          "material_id"
+        ]
+      }
+    },
+    "x-backend": {
+      "method": "GET",
+      "path": "/api/materials/{material_id}/traceability",
+      "write": false,
+      "confirm": false,
+      "roles": null,
+      "chain": []
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_batch_traceability",
+      "description": "查询批次数据来源追溯：查询批次的原始证书与每条定值的页码/表格/提取方式。后端接口 GET /api/batches/{batch_id}/traceability。【只读】",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "batch_id": {
+            "type": "integer",
+            "description": "批次id"
+          }
+        },
+        "required": [
+          "batch_id"
+        ]
+      }
+    },
+    "x-backend": {
+      "method": "GET",
+      "path": "/api/batches/{batch_id}/traceability",
+      "write": false,
+      "confirm": false,
+      "roles": null,
+      "chain": []
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_certificate_integrity",
+      "description": "检查证书附件完整性：校验证书物理文件存在性、大小、SHA256 与 PDF 文件头。后端接口 GET /api/certificates/{certificate_id}/integrity。【只读】",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "certificate_id": {
+            "type": "integer",
+            "description": "证书id"
+          }
+        },
+        "required": [
+          "certificate_id"
+        ]
+      }
+    },
+    "x-backend": {
+      "method": "GET",
+      "path": "/api/certificates/{certificate_id}/integrity",
+      "write": false,
+      "confirm": false,
+      "roles": null,
+      "chain": []
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_data_quality_summary",
+      "description": "查询数据质量统计：查询数据质量检查汇总（P0/P1/P2/INFO 计数）。后端接口 GET /api/data-quality/summary。【只读】",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    "x-backend": {
+      "method": "GET",
+      "path": "/api/data-quality/summary",
+      "write": false,
+      "confirm": false,
+      "roles": "管理员",
+      "chain": []
+    }
+  }
+]
