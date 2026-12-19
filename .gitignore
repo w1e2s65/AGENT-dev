@@ -233,3 +233,7 @@ wheelhouse-dev/
 离线依赖包*.zip
 离线验收*/
 离线验收_换新电脑/
+
+# frontend
+node_modules/
+dist/
